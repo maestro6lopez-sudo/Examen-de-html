@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Examen de HTML</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #f0f4ff, #e8ecf7);
+            color: #333;
+            margin: 40px auto;
+            max-width: 800px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #004aad;
+            font-size: 2em;
+        }
+
+        .question {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+            padding: 20px;
+        }
+
+        button {
+            display: block;
+            margin: 30px auto;
+            background: #004aad;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            background: #003780;
+        }
+
+        #result {
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .excellent {
+            color: #1a8e00;
+        }
+
+        .good {
+            color: #ff9900;
+        }
+
+        .bad {
+            color: #e63946;
+        }
+
+        .progress-container {
+            width: 80%;
+            height: 25px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            margin: 20px auto;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0;
+            border-radius: 15px;
+            background: #4caf50;
+            transition: width 1s ease-in-out;
+        }
+
+        .correct {
+            background-color: #d4edda;
+            border-left: 5px solid #28a745;
+        }
+
+        .incorrect {
+            background-color: #f8d7da;
+            border-left: 5px solid #dc3545;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="login" style="text-align:center; margin-top:100px;">
+        <h2>🔒 Acceso restringido</h2>
+        <p>Introduce la contraseña para ver el examen:</p>
+        <input type="password" id="passInput" placeholder="Contraseña">
+        <button onclick="checkPassword()">Entrar</button>
+        <p id="error" style="color:red; font-weight:bold;"></p>
+    </div>
+
+    <div id="quiz" style="display:none;">
+        <h1>🧠 Test de Conocimientos sobre HTML</h1>
+        <form id="quizForm">
+            <!-- (Aquí empieza el test, igual que antes) -->
+            <div class="question">
+                <p><b>1.</b> ¿Qué significa HTML?</p>
+                <label><input type="radio" name="q1" value="b"> Hyper Text Markup Language</label><br>
+                <label><input type="radio" name="q1" value="a"> Hyperlink and Text Management Language</label><br>
+                <label><input type="radio" name="q1" value="c"> Home Tool Markup Language</label><br>
+                <label><input type="radio" name="q1" value="d"> High Text Management Language</label>
+            </div>
+            <!-- (Sigue igual con tus preguntas 2 a 10, puedes copiar las que ya tienes) -->
+
+            <button type="button" onclick="checkAnswers()">Ver resultados</button>
+        </form>
+        <div id="result"></div>
+        <div class="progress-container" id="progressContainer" style="display:none;">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </div>
+
+    <script>
+        const correctPass = "html123"; // 🔑 Cambia la contraseña aquí
+
+        function checkPassword() {
+            const pass = document.getElementById("passInput").value.trim();
+            const error = document.getElementById("error");
+            if (pass === correctPass) {
+                document.getElementById("login").style.display = "none";
+                document.getElementById("quiz").style.display = "block";
+            } else {
+                error.textContent = "❌ Contraseña incorrecta";
+            }
+        }
+
+        function checkAnswers() {
+            const correct = { q1: "b", q2: "b", q3: "c", q4: "a", q5: "b", q6: "c", q7: "b", q8: "a", q9: "a", q10: "c" };
+            let score = 0;
+            for (let q in correct) {
+                const questionDiv = document.querySelector(`input[name="${q}"]`).closest(".question");
+                questionDiv.classList.remove("correct", "incorrect");
+                const answer = document.querySelector(`input[name="${q}"]:checked`);
+                if (answer && answer.value === correct[q]) {
+                    score++; questionDiv.classList.add("correct");
+                } else {
+                    questionDiv.classList.add("incorrect");
+                }
+            }
+            const total = Object.keys(correct).length;
+            const percent = Math.round((score / total) * 100);
+            let message = "", className = "", color = "#4caf50";
+            if (percent >= 90) { message = "🌟 ¡Excelente!"; className = "excellent"; }
+            else if (percent >= 70) { message = "👍 Buen trabajo"; className = "good"; color = "#ff9800"; }
+            else { message = "📘 Necesitas practicar más"; className = "bad"; color = "#f44336"; }
+            document.getElementById("result").innerHTML = `<p>Has obtenido <b>${score}</b> de <b>${total}</b> (${percent}%).</p><p class="${className}">${message}</p>`;
+            const bar = document.getElementById("progressBar");
+            document.getElementById("progressContainer").style.display = "block";
+            bar.style.background = color; bar.style.width = "0";
+            setTimeout(() => bar.style.width = percent + "%", 100);
+        }
+    </script>
+</body>
+
+</html>
